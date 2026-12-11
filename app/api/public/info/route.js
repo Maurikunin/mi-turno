@@ -1,24 +1,20 @@
-import { supabaseAdmin, json } from '@/lib/supabase-server';
-import { publicService, publicStaff, isPublicStaff } from '@/lib/public';
+import { supabaseAdmin, json, rows, asList, getConfig } from '@/lib/supabase-server';
+import { publicService, publicStaff, isPublicStaff, policy } from '@/lib/public';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
     const sb = supabaseAdmin();
-    const [c, s, st] = await Promise.all([
-      sb.from('config').select('data').eq('id', 'main').maybeSingle(),
-      sb.from('services').select('id,data'),
-      sb.from('staff').select('id,data'),
-    ]);
-    const cfg = c.data?.data || {};
-    const services = (s.data || []).map((r) => ({ ...r.data, id: r.id })).filter((x) => x.online !== false)
-      .map(publicService).sort((a, b) => a.order - b.order);
-    const staff = (st.data || []).map((r) => ({ ...r.data, id: r.id })).filter(isPublicStaff).map(publicStaff);
+    const [cfg, s, st, cats] = await Promise.all([getConfig(sb), rows(sb, 'services'), rows(sb, 'staff'), rows(sb, 'categories')]);
+    const services = asList(s).filter((x) => x.online !== false).map(publicService).sort((a, b) => a.order - b.order);
+    const staff = asList(st).filter(isPublicStaff).map(publicStaff);
+    const ids = new Set(services.map((x) => x.id));
     return json({
-      business: { name: cfg.name || 'Mi negocio', slogan: cfg.slogan || '', address: cfg.address || '', phone: cfg.phone || '',
-        online: cfg.online !== false, maxDays: +cfg.maxDays || 60, policy: cfg.policy || '', cancelHours: +cfg.cancelHours || 0 },
+      business: { name: cfg.name || 'Mi negocio', slogan: cfg.slogan || '', address: cfg.address || '', phone: cfg.phone || '', logo: cfg.logo || '',
+        online: cfg.online !== false, ...policy(cfg), deposits: !!cfg.depositsEnabled },
       services, staff,
+      categories: asList(cats).map((c) => ({ id: c.id, name: c.name, services: (c.services || []).filter((x) => ids.has(x)) })).filter((c) => c.services.length),
     });
   } catch (e) {
     console.error(e);

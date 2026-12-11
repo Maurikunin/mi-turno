@@ -2,7 +2,7 @@
 -- Ejecutalo una sola vez, después de schema.sql.
 
 insert into public.config (id, data) values
-  ('main', '{"id":"main","name":"Gonzalo Fernández Hairdresser","slogan":"Expertos en lograr tu mejor versión","address":"Calle 57 689, La Plata","phone":"","online":true,"interval":15,"minAdvance":60,"maxDays":60,"cancelHours":12,"policy":"Podés cancelar o reprogramar hasta 12 horas antes.","timezone":"America/Argentina/Buenos_Aires"}'::jsonb)
+  ('main', '{"id":"main","name":"Gonzalo Fernández Hairdresser","slogan":"Expertos en lograr tu mejor versión","address":"Calle 57 689, La Plata","phone":"","online":true,"interval":15,"minAdvance":60,"maxDays":60,"cancelHours":12,"minAdvanceHours":1,"blocks":[0,15,30,45],"maxReschedules":2,"rescheduleHours":12,"showPrices":true,"rubro":"Peluquería","currency":"ARS","terms":[],"depositsEnabled":false,"defaultDeposit":50,"transferData":"","depositMessage":"","policy":"Podés cancelar o reprogramar hasta 12 horas antes.","timezone":"America/Argentina/Buenos_Aires"}'::jsonb)
 on conflict (id) do nothing;
 
 insert into public.staff (id, data) values

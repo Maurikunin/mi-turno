@@ -11,6 +11,9 @@ create table if not exists public.admins (
   email text primary key,
   created_at timestamptz not null default now()
 );
+-- Rol del integrante (Socio, Administrativo, Profesional, Cajero) y su ficha en Personal
+alter table public.admins add column if not exists role text not null default 'Socio';
+alter table public.admins add column if not exists staff_id text;
 alter table public.admins enable row level security;
 
 create or replace function public.is_admin() returns boolean
@@ -20,12 +23,20 @@ $$;
 
 drop policy if exists "admins se ven" on public.admins;
 create policy "admins se ven" on public.admins for select to authenticated using (public.is_admin());
+-- Solo los Socios dan o quitan acceso al panel
+create or replace function public.is_socio() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where lower(email) = lower(auth.jwt() ->> 'email') and role = 'Socio');
+$$;
+drop policy if exists "socios gestionan" on public.admins;
+create policy "socios gestionan" on public.admins for all to authenticated using (public.is_socio()) with check (public.is_socio());
 
 do $$
 declare t text;
 begin
   foreach t in array array['config','staff','services','clients','appts','novelties','products',
-                           'stockmov','coupons','resources','stores','wallets','cashmov','templates','invoices']
+                           'stockmov','coupons','resources','stores','wallets','cashmov','templates','invoices',
+                           'categories','series']
   loop
     execute format('create table if not exists public.%I (
       id text primary key,
@@ -46,6 +57,14 @@ end $$;
 -- Búsquedas frecuentes de la API pública
 create index if not exists appts_date_idx  on public.appts ((data ->> 'date'));
 create index if not exists appts_token_idx on public.appts ((data ->> 'token'));
+create index if not exists appts_group_idx on public.appts ((data ->> 'group'));
+create index if not exists clients_email_idx on public.clients ((lower(data ->> 'email')));
+
+-- Imágenes de servicios y fotos de profesionales (lectura pública, escritura solo admins)
+insert into storage.buckets (id, name, public) values ('imagenes', 'imagenes', true) on conflict (id) do nothing;
+drop policy if exists "imagenes admins escriben" on storage.objects;
+create policy "imagenes admins escriben" on storage.objects for all to authenticated
+  using (bucket_id = 'imagenes' and public.is_admin()) with check (bucket_id = 'imagenes' and public.is_admin());
 
 -- ⚠️ Cambiá este email por el tuyo (y agregá uno por cada persona del equipo):
-insert into public.admins (email) values ('tu-email@ejemplo.com') on conflict do nothing;
+insert into public.admins (email, role) values ('tu-email@ejemplo.com', 'Socio') on conflict do nothing;

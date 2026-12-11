@@ -108,3 +108,42 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 8px;b
 .err{background:var(--badb);color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:600;margin:10px 0}
 .login{min-height:100vh;display:grid;place-items:center;padding:16px}
 .login .md{animation:none}
+
+/* agregados */
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tl .nov.hab{background:light-dark(#eef7ff,#14263a);border-top:2px solid var(--blue);color:var(--blue);z-index:0}
+.tl .blk{z-index:1}
+.wk2 button.dfull{background:light-dark(#fde2e2,#3a1a1a);color:var(--bad)}
+.wk2 button.doff{background:#2a2a31;color:#77778a}
+.okmsg{background:var(--okb);color:var(--ok);border-radius:10px;padding:10px 12px;font-weight:600;margin:10px 0}
+.blk[draggable=true]{cursor:grab}
+
+/* página pública, pensada primero para el celular */
+.pub .hero{gap:10px}
+.pub .hero h1{font-size:clamp(24px,7vw,36px)}
+.chips{display:flex;gap:6px;margin-bottom:10px;padding-bottom:4px}
+.chips .btn{flex:none}
+.card.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 14px}
+.card.svc .pick{border:0;background:none;padding:4px 0;color:inherit;font:inherit;min-height:44px}
+.card.svc .info{width:44px;height:44px;border-radius:50%;font-weight:800;font-style:italic;padding:0}
+.card.svc .detail{grid-column:1/-1}
+.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.legend .dot{margin:0 2px 0 8px}
+.deposit{border:2px solid var(--warn)}
+.wb{padding-bottom:120px}
+@media(max-width:600px){
+  .pubwrap{padding:12px 12px 32px}
+  .hero{border-radius:14px;padding:20px 16px}
+  .wk2{grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}
+  .wk2 button{padding:8px 0;font-size:14px}
+  .slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wf{border-radius:16px 16px 0 0;padding:12px}
+  .wf .btn{flex:1 1 140px}
+  .md{border-radius:16px 16px 0 0;align-self:end;max-height:92vh;width:100%}
+  .ov{padding:0;place-items:end center}
+  main{padding:14px 12px 100px}
+  .top h1{font-size:26px}
+  .sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sum .stat{padding:8px}.sum .stat b{font-size:17px}
+}
+.hero .btn{color:var(--ink)}
+code{overflow-wrap:anywhere;word-break:break-all}

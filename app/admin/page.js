@@ -6,6 +6,7 @@ export default function Admin() {
   const sb = supabaseBrowser();
   const [session, setSession] = useState(undefined);
   const [allowed, setAllowed] = useState(null);
+  const [me, setMe] = useState({ role: 'Socio', staffId: '' });
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -22,18 +23,23 @@ export default function Admin() {
   // Verifica que el email esté en la tabla admins
   useEffect(() => {
     if (!session) { setAllowed(null); return; }
-    sb.from('admins').select('email').limit(1).then(({ data, error }) => setAllowed(!error && data.length > 0));
+    sb.from('admins').select('email,role,staff_id').eq('email', session.user.email.toLowerCase()).then(({ data, error }) => {
+      const row = !error && data?.[0];
+      if (row) setMe({ role: row.role || 'Socio', staffId: row.staff_id || '' });
+      setAllowed(!!row);
+    });
   }, [session, sb]);
 
   // Monta el panel cuando hay sesión autorizada
   useEffect(() => {
     if (!session || !allowed || !root.current) return;
-    let cleanup;
+    let cleanup, dead = false;
     import('./admin-app').then(({ mountAdmin }) => {
-      cleanup = mountAdmin(root.current, sb, session.user.email, () => sb.auth.signOut());
+      if (dead) return;
+      cleanup = mountAdmin(root.current, sb, session.user.email, () => sb.auth.signOut(), me);
     });
-    return () => cleanup?.();
-  }, [session, allowed, sb]);
+    return () => { dead = true; cleanup?.(); };
+  }, [session, allowed, sb, me]);
 
   const sendCode = async (e) => {
     e.preventDefault(); setBusy(true); setMsg('');
