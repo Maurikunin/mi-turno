@@ -54,6 +54,12 @@ begin
   end loop;
 end $$;
 
+-- Permisos para la API de datos (por si el proyecto se creó sin "Grant API access").
+-- Igual nadie lee nada sin pasar por RLS: solo los emails de admins, y el servidor con la service role.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant execute on function public.is_admin(), public.is_socio() to authenticated;
+
 -- Búsquedas frecuentes de la API pública
 create index if not exists appts_date_idx  on public.appts ((data ->> 'date'));
 create index if not exists appts_token_idx on public.appts ((data ->> 'token'));
