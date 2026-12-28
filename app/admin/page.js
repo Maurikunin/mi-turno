@@ -43,7 +43,7 @@ export default function Admin() {
 
   const sendCode = async (e) => {
     e.preventDefault(); setBusy(true); setMsg('');
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + '/admin' } });
     setBusy(false);
     if (error) setMsg(error.message); else setSent(true);
   };
@@ -64,13 +64,13 @@ export default function Admin() {
         {!sent ? (
           <form onSubmit={sendCode} className="fg">
             <label className="f">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Ingresá tu email" /></label>
-            <button className="btn p" disabled={busy}>{busy ? 'Enviando…' : 'Enviarme código'}</button>
+            <button className="btn p" disabled={busy}>{busy ? 'Enviando…' : 'Enviarme link de acceso'}</button>
             <button type="button" className="btn" onClick={() => email && setSent(true)}>Ya tengo un código</button>
           </form>
         ) : (
           <form onSubmit={verify} className="fg">
-            <p>Te enviamos un código a <b>{email}</b>.</p>
-            <label className="f">Código<input inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" /></label>
+            <p>Te enviamos un email a <b>{email}</b>. Tocá el link <b>Sign in</b> desde este mismo dispositivo para entrar. Si el email trae un código, podés escribirlo acá abajo.</p>
+            <label className="f">Código (opcional)<input inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" /></label>
             <button className="btn p" disabled={busy}>{busy ? 'Verificando…' : 'Ingresar'}</button>
             <button type="button" className="btn" onClick={() => { setSent(false); setCode(''); }}>Usar otro email</button>
           </form>
