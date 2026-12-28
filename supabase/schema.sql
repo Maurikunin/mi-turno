@@ -58,6 +58,7 @@ end $$;
 -- Igual nadie lee nada sin pasar por RLS: solo los emails de admins, y el servidor con la service role.
 grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+revoke execute on function public.is_admin(), public.is_socio() from public, anon;
 grant execute on function public.is_admin(), public.is_socio() to authenticated;
 
 -- Búsquedas frecuentes de la API pública
@@ -73,4 +74,4 @@ create policy "imagenes admins escriben" on storage.objects for all to authentic
   using (bucket_id = 'imagenes' and public.is_admin()) with check (bucket_id = 'imagenes' and public.is_admin());
 
 -- ⚠️ Cambiá este email por el tuyo (y agregá uno por cada persona del equipo):
-insert into public.admins (email, role) values ('tu-email@ejemplo.com', 'Socio') on conflict do nothing;
+insert into public.admins (email, role) values ('mauri.kunin17@gmail.com', 'Socio') on conflict do nothing;
